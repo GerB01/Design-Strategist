@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Builder to Architect — Germán's Transition Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0d0b;
+    --ink-light: #2e2a26;
+    --ink-faint: #6a6058;
+    --paper: #f5f0e8;
+    --paper-warm: #ede6d6;
+    --gold: #b8954a;
+    --gold-light: #d4b06a;
+    --rust: #8b4a2a;
+    --accent: #2d4a3e;
+    --rule: rgba(184, 149, 74, 0.25);
+    --rule-strong: rgba(184, 149, 74, 0.6);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 21px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* COVER */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 80px 60px 60px;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 20%, rgba(184,149,74,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(45,74,62,0.3) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: end;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cover-label::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .cover-title {
+    font-size: clamp(52px, 6vw, 88px);
+    font-weight: 300;
+    line-height: 1.0;
+    color: var(--paper);
+    letter-spacing: -0.02em;
+  }
+
+  .cover-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .cover-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 40px;
+  }
+
+  .cover-description {
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.85);
+    font-family: 'Jost', sans-serif;
+    max-width: 360px;
+  }
+
+  .cover-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    border-top: 1px solid rgba(184,149,74,0.2);
+    padding-top: 32px;
+  }
+
+  .cover-meta-item label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .cover-meta-item span {
+    font-family: 'Jost', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: rgba(245,240,232,0.9);
+  }
+
+  .cover-bottom {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-top: 60px;
+    border-top: 1px solid rgba(184,149,74,0.15);
+  }
+
+  .cover-phases {
+    display: flex;
+    gap: 32px;
+  }
+
+  .phase-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(184,149,74,0.7);
+    padding: 6px 14px;
+    border: 1px solid rgba(184,149,74,0.2);
+    border-radius: 2px;
+  }
+
+  .cover-ornament {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: rgba(184,149,74,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 100px 40px;
+  }
+
+  /* INTRO SECTION */
+  .intro {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 48px;
+    margin-bottom: 120px;
+    padding-bottom: 80px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .intro-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 120px;
+    font-weight: 300;
+    line-height: 0.8;
+    color: rgba(184,149,74,0.15);
+    letter-spacing: -0.04em;
+    position: relative;
+    top: 8px;
+  }
+
+  .intro-content {}
+
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule-strong);
+    max-width: 60px;
+  }
+
+  .intro h2 {
+    font-size: 38px;
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    color: var(--ink);
+  }
+
+  .intro h2 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .intro p {
+    font-size: 19px;
+    line-height: 1.85;
+    color: var(--ink-light);
+    margin-bottom: 20px;
+    font-weight: 400;
+  }
+
+  .intro p:last-child { margin-bottom: 0; }
+
+  /* CALLOUT BOX */
+  .callout {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px 52px;
+    margin: 80px 0;
+    position: relative;
+  }
+
+  .callout::before {
+    content: '"';
+    position: absolute;
+    top: -20px;
+    left: 40px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 120px;
+    line-height: 1;
+    color: var(--gold);
+    opacity: 0.4;
+  }
+
+  .callout p {
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.6;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+  }
+
+  .callout cite {
+    display: block;
+    margin-top: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  /* PHASE SECTIONS */
+  .phase {
+    margin-bottom: 100px;
+  }
+
+  .phase-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 40px;
+    margin-bottom: 52px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .phase-number-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+  }
+
+  .phase-title {
+    font-size: 34px;
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .phase-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .phase-duration {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .phase-duration label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .phase-duration span {
+    font-family: 'Jost', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink-light);
+    white-space: nowrap;
+  }
+
+  .phase-purpose {
+    background: var(--paper-warm);
+    border-left: 3px solid var(--gold);
+    padding: 32px 36px;
+    margin-bottom: 56px;
+  }
+
+  .phase-purpose h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .phase-purpose p {
+    font-size: 18px;
+    line-height: 1.85;
+    color: var(--ink-light);
+    font-weight: 400;
+    margin-bottom: 14px;
+  }
+
+  .phase-purpose p:last-child { margin-bottom: 0; }
+
+  .phase-purpose strong {
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  /* BOOK CARDS */
+  .books {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .book {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 32px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .book:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .book-index {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    line-height: 1;
+    color: rgba(184,149,74,0.2);
+    letter-spacing: -0.02em;
+    position: relative;
+    top: 4px;
+  }
+
+  .book-content {}
+
+  .book-title {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+
+  .book-author {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .book-why {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .book-description {
+    font-size: 18px;
+    line-height: 1.85;
+    color: var(--ink-light);
+    font-weight: 400;
+  }
+
+  /* MEDIA SECTION */
+  .media-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 0;
+  }
+
+  .media-card {
+    background: var(--paper-warm);
+    padding: 36px 32px;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .media-card:hover {
+    background: #e5dcc8;
+  }
+
+  .media-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .media-type::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .media-title {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+
+  .media-description {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--ink-light);
+    font-weight: 400;
+    font-family: 'Jost', sans-serif;
+  }
+
+  /* HABIT SECTION */
+  .habit-section {
+    background: var(--ink);
+    padding: 80px 60px;
+    margin: 80px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .habit-section::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(184,149,74,0.08);
+    border-radius: 50%;
+  }
+
+  .habit-section::after {
+    content: '';
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    width: 200px;
+    height: 200px;
+    border: 1px solid rgba(184,149,74,0.12);
+    border-radius: 50%;
+  }
+
+  .habit-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .habit-title {
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--paper);
+    margin-bottom: 32px;
+    letter-spacing: -0.01em;
+    max-width: 480px;
+  }
+
+  .habit-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .habit-description {
+    font-size: 18px;
+    line-height: 1.85;
+    color: rgba(245,240,232,0.85);
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+
+  .habit-questions {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .habit-q {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 20px;
+    padding: 24px 0;
+    border-top: 1px solid rgba(184,149,74,0.15);
+    align-items: start;
+  }
+
+  .habit-q:last-child {
+    border-bottom: 1px solid rgba(184,149,74,0.15);
+  }
+
+  .habit-q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    opacity: 0.7;
+    padding-top: 3px;
+  }
+
+  .habit-q-text {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: rgba(245,240,232,0.95);
+    font-family: 'Jost', sans-serif;
+  }
+
+  /* CONNECTION SECTION */
+  .connection-section {
+    margin: 80px 0 40px;
+  }
+
+  .connection-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .connection-card {
+    padding: 36px 28px;
+    background: var(--paper-warm);
+    position: relative;
+  }
+
+  .connection-phase-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .connection-title {
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.3;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  .connection-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .connection-body {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-light);
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+  }
+
+  .connection-arrow {
+    position: absolute;
+    right: -13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    font-size: 10px;
+    color: var(--gold);
+  }
+
+  .connection-card:last-child .connection-arrow { display: none; }
+
+  /* CLOSING */
+  .closing {
+    border-top: 1px solid var(--rule-strong);
+    padding-top: 80px;
+    margin-top: 100px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .closing h3 {
+    font-size: 32px;
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+  }
+
+  .closing h3 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .closing p {
+    font-size: 18px;
+    line-height: 1.85;
+    color: var(--ink-light);
+    font-weight: 400;
+    margin-bottom: 16px;
+  }
+
+  .closing p:last-child { margin-bottom: 0; }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .timeline-item:first-child { padding-top: 0; }
+
+  .timeline-week {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    padding-top: 3px;
+  }
+
+  .timeline-text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-light);
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+  }
+
+  .timeline-text strong {
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    padding: 48px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--paper);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-brand span {
+    color: var(--gold);
+  }
+
+  .footer-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(184,149,74,0.4);
+  }
+
+  /* PRINT */
+  @media print {
+    .cover { min-height: auto; page-break-after: always; }
+    .phase { page-break-inside: avoid; }
+  }
+
+  @media (max-width: 700px) {
+    .cover { padding: 48px 28px 40px; }
+    .cover-grid { grid-template-columns: 1fr; gap: 40px; }
+    .cover-title { font-size: 44px; }
+    .content { padding: 60px 24px; }
+    .intro { grid-template-columns: 1fr; gap: 24px; }
+    .intro-number { font-size: 72px; top: 0; }
+    .media-grid { grid-template-columns: 1fr; }
+    .connection-grid { grid-template-columns: 1fr; }
+    .closing { grid-template-columns: 1fr; }
+    .phase-header { grid-template-columns: 1fr; }
+    .cover-phases { flex-wrap: wrap; gap: 12px; }
+    .habit-section { padding: 48px 28px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<header class="cover">
+  <div class="cover-grid">
+    <div>
+      <div class="cover-label">Personal Transition Roadmap — ALIV Studio</div>
+      <h1 class="cover-title">From<br><em>Builder</em><br>to<br>Architect</h1>
+    </div>
+    <div class="cover-right">
+      <p class="cover-description">A structured 16-week learning path for transitioning from craft-first design into strategic, outcome-driven design leadership. Every resource has a purpose. The order matters.</p>
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <label>For</label>
+          <span>Germán — ALIV</span>
+        </div>
+        <div class="cover-meta-item">
+          <label>Duration</label>
+          <span>16 weeks + ongoing</span>
+        </div>
+        <div class="cover-meta-item">
+          <label>Resources</label>
+          <span>6 books, 4 media</span>
+        </div>
+        <div class="cover-meta-item">
+          <label>Core habit</label>
+          <span>Daily reflection</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cover-bottom">
+    <div class="cover-phases">
+      <div class="phase-pill">Phase 1 — Foundation</div>
+      <div class="phase-pill">Phase 2 — Strategy</div>
+      <div class="phase-pill">Phase 3 — Systems</div>
+    </div>
+    <div class="cover-ornament">ALIV · 2026</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="content">
+
+  <!-- INTRO -->
+  <section class="intro">
+    <div class="intro-number">01</div>
+    <div class="intro-content">
+      <div class="section-eyebrow">What this is</div>
+      <h2>The identity shift that<br><em>changes everything</em></h2>
+      <p>For years, your professional worth has been built on craft mastery. Better tools, cleaner code, more precise visual output. That identity made you good. It also made you vulnerable — because it defined your value as "what I can make," and AI can now produce a version of many things quickly.</p>
+      <p>This roadmap trains you for a different identity. An architect's value is not in what they physically build — it is in what they understand, what they decide, and what problems they solve. A construction crew can erect a building. Only an architect understood why it needed to exist, what it needed to do, and whether it was even the right answer.</p>
+      <p>Your craft does not go away. It becomes your superpower — because you can think at the strategic level and execute at the technical level. That combination is rare. This plan is how you build it.</p>
+    </div>
+  </section>
+
+  <div class="callout">
+    <p>The 15-minute AI website is a commodity threat to commodity designers. The architect who understands why something should be built, for whom, and what success looks like — that person becomes rarer and more necessary, not obsolete.</p>
+    <cite>The premise of this roadmap</cite>
+  </div>
+
+  <!-- PHASE 1 -->
+  <section class="phase">
+    <div class="phase-header">
+      <div>
+        <div class="phase-number-display">Phase 01 of 03</div>
+        <h2 class="phase-title">Foundation<br><em>Learning to see problems,<br>not just solutions</em></h2>
+      </div>
+      <div class="phase-duration">
+        <label>Duration</label>
+        <span>Weeks 1–8</span>
+      </div>
+    </div>
+
+    <div class="phase-purpose">
+      <h4>What this phase does</h4>
+      <p>Right now, when you receive a client brief, your brain automatically moves toward execution. You start thinking about layout, color, motion, tools. This is the builder reflex. It is efficient — but it skips the most important step: understanding whether you are solving the right problem in the first place.</p>
+      <p>Phase 1 rewires that reflex. It trains you to slow down before executing, ask different questions, and see user behavior and business goals as the actual raw material of your work.</p>
+      <p><strong>Goal by end of phase:</strong> Look at any client request and immediately ask — what is the real problem underneath this? What does the person using this actually need? How will we know if it worked?</p>
+    </div>
+
+    <div class="books">
+      <div class="book">
+        <div class="book-index">1</div>
+        <div class="book-content">
+          <div class="book-title">The Design of Everyday Things</div>
+          <div class="book-author">Don Norman</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">Do not let the title mislead you. This is not about making things look good. It is about how people form mental models of how things work — and why they fail to use products correctly. It teaches you to read user behavior as data. After this book, you will never look at a confusing interface without immediately diagnosing why it fails and whose decision caused it. This is the foundation of problem-first thinking.</p>
+        </div>
+      </div>
+      <div class="book">
+        <div class="book-index">2</div>
+        <div class="book-content">
+          <div class="book-title">Continuous Discovery Habits</div>
+          <div class="book-author">Teresa Torres</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">The most practical modern book on how to identify what to build. Torres teaches a system for staying continuously connected to user needs — not through big quarterly research, but through small, regular conversations and experiments. This translates directly into your client discovery process: how to ask questions that reveal real problems instead of assumed ones, and how to validate a design direction before investing weeks building it.</p>
+        </div>
+      </div>
+      <div class="book">
+        <div class="book-index">3</div>
+        <div class="book-content">
+          <div class="book-title">Sprint</div>
+          <div class="book-author">Jake Knapp — Google Ventures</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">A five-day framework for framing a problem, generating solutions, prototyping, and testing with real users — used with Slack, Airbnb, Blue Bottle Coffee. You will not run formal sprints with every client, but internalizing this structure teaches you how to compress strategic thinking into fast, decisive action. It also gives you a process you can offer clients as a standalone service, not just a website.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 2 -->
+  <section class="phase">
+    <div class="phase-header">
+      <div>
+        <div class="phase-number-display">Phase 02 of 03</div>
+        <h2 class="phase-title">Business & Strategy<br><em>Understanding the world<br>your clients live in</em></h2>
+      </div>
+      <div class="phase-duration">
+        <label>Duration</label>
+        <span>Weeks 8–16</span>
+      </div>
+    </div>
+
+    <div class="phase-purpose">
+      <h4>What this phase does</h4>
+      <p>Most designers think about business from the outside. They understand it well enough to execute a brief, but not well enough to challenge it or position themselves as a partner rather than a vendor. Phase 2 puts you inside the business thinking of your clients.</p>
+      <p>You will learn how companies decide what to build, how they position products in markets, and how they think about growth and risk. You will also learn how to talk about your own work differently.</p>
+      <p><strong>The shift:</strong> "I make beautiful immersive experiences" is vendor language. "I help premium brands create digital experiences that convert at the top of their market" is partner language. This phase teaches you that language — and makes it genuine, not performative.</p>
+    </div>
+
+    <div class="books">
+      <div class="book">
+        <div class="book-index">4</div>
+        <div class="book-content">
+          <div class="book-title">Obviously Awesome</div>
+          <div class="book-author">April Dunford</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">The best book written on positioning — how to define what a product is, who it is for, and why it is the best choice in its specific market. You need this for two reasons: first, to position ALIV itself with precision and confidence. Second, to offer positioning clarity to your clients as a strategic service. A designer who can help a startup understand what they actually are and who they are actually for is worth far more than one who just makes their site beautiful.</p>
+        </div>
+      </div>
+      <div class="book">
+        <div class="book-index">5</div>
+        <div class="book-content">
+          <div class="book-title">The Mom Test</div>
+          <div class="book-author">Rob Fitzpatrick</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">A short, practical book about having conversations with clients and users that reveal the truth instead of comfortable agreement. Most client conversations go wrong because people tell you what they think you want to hear. Fitzpatrick teaches a specific conversational technique for getting past politeness to real insight. After this, your discovery calls will change completely — you will ask different questions and get information that actually changes your design decisions.</p>
+        </div>
+      </div>
+      <div class="book">
+        <div class="book-index">6</div>
+        <div class="book-content">
+          <div class="book-title">Inspired</div>
+          <div class="book-author">Marty Cagan</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">The definitive book on how great technology products are built. Cagan spent years at eBay and Netscape and has since advised hundreds of product teams. This explains how the best companies think about product — not just features and releases, but the entire process of understanding customers, identifying opportunities, and making decisions. When you understand how a product team thinks, you position your design work as directly serving their goals, not as a separate creative deliverable.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 3 -->
+  <section class="phase">
+    <div class="phase-header">
+      <div>
+        <div class="phase-number-display">Phase 03 of 03</div>
+        <h2 class="phase-title">Systems & Synthesis<br><em>Thinking at the level<br>of consequences</em></h2>
+      </div>
+      <div class="phase-duration">
+        <label>Duration</label>
+        <span>Ongoing — from week 12</span>
+      </div>
+    </div>
+
+    <div class="phase-purpose">
+      <h4>What this phase does</h4>
+      <p>The first two phases teach you to think about users, businesses, and markets. Phase 3 teaches you to think about systems — how things connect, how decisions create second-order effects, and where the real leverage points are.</p>
+      <p>Most people solve the immediate problem in front of them. A systems thinker sees the problem in context: what caused it, what it connects to, what happens downstream if you solve it one way versus another. This is what separates a good strategic designer from an exceptional one.</p>
+      <p><strong>This phase has no finish line.</strong> These are thinking frameworks you will keep developing and applying for the rest of your career.</p>
+    </div>
+
+    <div class="books">
+      <div class="book">
+        <div class="book-index">+1</div>
+        <div class="book-content">
+          <div class="book-title">Thinking in Systems</div>
+          <div class="book-author">Donella Meadows</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">The clearest introduction to systems thinking ever written. Meadows teaches you to see feedback loops, delays, and underlying structure — how everything from organizations to markets to products actually behaves. For you as a designer, this means being able to look at a product and see not just what it is, but how it functions as a system: where the bottlenecks are, where small changes create large effects, and where the conventional solution will create a new problem downstream.</p>
+        </div>
+      </div>
+      <div class="book">
+        <div class="book-index">+2</div>
+        <div class="book-content">
+          <div class="book-title">Good Strategy Bad Strategy</div>
+          <div class="book-author">Richard Rumelt</div>
+          <div class="book-why">Why you need this</div>
+          <p class="book-description">Most strategy is not strategy — it is a list of goals dressed up as a plan. Rumelt is one of the few people who has written clearly about what strategy actually is: a diagnosis of the real challenge, a guiding policy that addresses it, and coherent actions that follow from that policy. After this book, you will immediately see when a client brief represents real strategic thinking versus wishful thinking — and you will have the vocabulary to help them find the real strategy. This book will also clarify your own strategy for ALIV.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDIA -->
+  <section class="phase">
+    <div class="phase-header">
+      <div>
+        <div class="phase-number-display">Ongoing — All Phases</div>
+        <h2 class="phase-title">Watching &<br><em>Listening</em></h2>
+      </div>
+      <div class="phase-duration">
+        <label>Format</label>
+        <span>Podcast + Video</span>
+      </div>
+    </div>
+
+    <div class="phase-purpose">
+      <h4>How to use these</h4>
+      <p>These are not courses to complete. They are ongoing inputs that expose you to how practitioners at the highest level actually think and talk about their work. Listen while training, commuting, or doing anything that does not require full concentration. The goal is calibration — developing an intuitive sense of what architect-level thinking sounds like in practice.</p>
+    </div>
+
+    <div class="media-grid">
+      <div class="media-card">
+        <div class="media-type">Podcast</div>
+        <div class="media-title">Lenny's Podcast</div>
+        <p class="media-description">Interviews with PMs, founders, and designers from Figma, Notion, Linear, Stripe. Every episode is a masterclass in how someone who operates at the architect level thinks about real decisions. Listen to episodes about discovery, positioning, and product strategy.</p>
+      </div>
+      <div class="media-card">
+        <div class="media-type">Podcast</div>
+        <div class="media-title">The Knowledge Project</div>
+        <p class="media-description">Shane Parrish interviews world-class decision-makers across business, science, and military. The through-line is mental models — the frameworks people use to think clearly under uncertainty. Feeds directly into Phase 3 thinking. Long and deep; treat as thinking material, not background noise.</p>
+      </div>
+      <div class="media-card">
+        <div class="media-type">YouTube</div>
+        <div class="media-title">Better by Design — Figma</div>
+        <p class="media-description">Design leaders talking about process, decisions, and how design connects to business outcomes. Not about aesthetics — about how design organizations operate and how design leaders position their work inside companies. This is the professional context you are moving into.</p>
+      </div>
+      <div class="media-card">
+        <div class="media-type">YouTube</div>
+        <div class="media-title">Y Combinator Startup School</div>
+        <p class="media-description">Hundreds of hours of talks by founders and investors about how startups work — finding problems, building products, talking to users, growing. Watch these not to become a founder, but to understand the mental model of the people who will be your most valuable clients.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HABIT -->
+  <div class="habit-section">
+    <div class="habit-eyebrow">The Most Important Item on This Entire List</div>
+    <h3 class="habit-title">The One <em>Daily Habit</em> That Rewires Everything</h3>
+    <p class="habit-description">Before any book or video, this habit matters most. After every project, client call, or design decision — write one paragraph answering these three questions. Not an essay. One paragraph. Five minutes. Every time.</p>
+    <div class="habit-questions">
+      <div class="habit-q">
+        <div class="habit-q-num">01</div>
+        <div class="habit-q-text">What problem did this actually solve? (Not what was the brief — what was the real underlying problem?)</div>
+      </div>
+      <div class="habit-q">
+        <div class="habit-q-num">02</div>
+        <div class="habit-q-text">How would the person using this measure whether it worked? What would success look like to them in concrete terms?</div>
+      </div>
+      <div class="habit-q">
+        <div class="habit-q-num">03</div>
+        <div class="habit-q-text">What would I do differently if I had understood the real problem better from the start?</div>
+      </div>
+    </div>
+    <p style="font-family:'Jost',sans-serif; font-size:16px; color:rgba(245,240,232,0.7); margin-top:32px; font-weight:400;">This habit forces your brain to complete the loop the builder mindset leaves open. Builders ship and move on. Architects ship, observe, and learn. Over months, this builds a library of "what the real problem turned out to be" cases — your most valuable professional asset.</p>
+  </div>
+
+  <!-- CONNECTION -->
+  <section class="connection-section">
+    <div class="section-eyebrow">How it all connects</div>
+    <h2 style="font-size:32px; font-weight:300; letter-spacing:-0.01em; line-height:1.2; margin-bottom:12px;">Three phases, one <em style="font-style:italic; color:var(--gold);">operating system</em></h2>
+    <p style="font-size:18px; color:var(--ink-light); font-weight:400; max-width:520px;">Each phase builds on the last. Skip one and the next phase has no foundation. Complete all three and you have a fundamentally different professional identity.</p>
+    <div class="connection-grid">
+      <div class="connection-card">
+        <div class="connection-arrow">→</div>
+        <div class="connection-phase-label">Phase 1 — Weeks 1–8</div>
+        <div class="connection-title">See problems <em>clearly</em></div>
+        <p class="connection-body">You learn to identify the real problem underneath any brief. You stop executing automatically and start questioning intelligently.</p>
+      </div>
+      <div class="connection-card">
+        <div class="connection-arrow">→</div>
+        <div class="connection-phase-label">Phase 2 — Weeks 8–16</div>
+        <div class="connection-title">Speak the <em>language</em></div>
+        <p class="connection-body">You learn to communicate in the vocabulary of founders, PMs, and executives — positioning yourself as a strategic partner, not a vendor.</p>
+      </div>
+      <div class="connection-card">
+        <div class="connection-phase-label">Phase 3 — Ongoing</div>
+        <div class="connection-title">Hold the full <em>context</em></div>
+        <p class="connection-body">You develop the ability to see problems in their full context — causes, connections, downstream consequences — and design solutions that hold up over time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <div class="closing">
+    <div>
+      <h3>The studio you<br>dreamed of <em>still exists</em></h3>
+      <p>The immersive 3D experiences, the medieval alchemy aesthetics, the R3F and Spline work — none of that goes away. What changes is the layer above it: the ability to understand why something should be built, for whom, and what success actually looks like.</p>
+      <p>illu/zion is already an example. You are not just making a pretty perfume site. You are using medieval alchemy as a brand narrative delivered through 3D materiality to position a product in a specific emotional territory. That is architecture. The Spline scene is just how you build the argument.</p>
+      <p>The craft stays. The identity expands. That is what ALIV becomes.</p>
+    </div>
+    <div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-week">Wk 1–8</div>
+          <div class="timeline-text"><strong>Norman + Torres + Knapp.</strong> Problem-first thinking. Builder reflex rewired.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-week">Wk 8–16</div>
+          <div class="timeline-text"><strong>Dunford + Fitzpatrick + Cagan.</strong> Business fluency. Partner positioning.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-week">Wk 12+</div>
+          <div class="timeline-text"><strong>Meadows + Rumelt.</strong> Systems thinking. Architect-level clarity.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-week">Daily</div>
+          <div class="timeline-text"><strong>Three questions.</strong> Every project. Every call. The habit that makes it all real.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-week">Always</div>
+          <div class="timeline-text"><strong>Lenny + Parrish + Figma + YC.</strong> Calibration. The language of practitioners.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-brand">ALIV <span>Studio</span></div>
+  <div class="footer-note">From Builder to Architect — Personal Roadmap 2026</div>
+</footer>
+
+</body>
+</html>
